@@ -34,11 +34,11 @@ def err_handler(r=""):
     return decorator
 
 class LinkedinSpider:
-    def __init__(self , login: str , password: str , min_posts: int) -> None:
+    def __init__(self , login: str , password: str , source: str, min_posts: int) -> None:
         self.login = login
         self.password = password
-        self.timeout = 5_000
-        self.profile_url = 'https://www.linkedin.com/in/juansebastianmd/'
+        self.timeout = 10_000
+        self.source = source
         self.min_posts = min_posts
         self.results_path = os.path.join(out_dir , "li_posts.json")
 
@@ -123,7 +123,7 @@ class LinkedinSpider:
     def run(self) -> None:
         with sync_playwright() as pw:
             ctx = pw.chromium.launch_persistent_context(
-                executable_path="" , # WARN: Set default path to chromium/chrome
+                executable_path="C:\Program Files\Google\Chrome\Application\chrome.exe" ,
                 user_data_dir=self.user_data_dir,
                 headless=False,
             )
@@ -133,7 +133,7 @@ class LinkedinSpider:
                 self._auth(ctx, page)
                 self.sleep()
 
-                page.goto(self.profile_url , timeout=self.timeout)
+                page.goto(self.source, timeout=self.timeout)
                 self.sleep()
 
                 page.click('a[href*="/recent-activity/"]')
@@ -143,12 +143,12 @@ class LinkedinSpider:
                 posts = []
 
                 while len(posts) < self.min_posts and time.time() - start < 60:
-                    s = 'div.scaffold-finite-scroll__content > ul > li'
-                    page.wait_for_selector(s , timeout=self.timeout, state='visible')
+                    page.wait_for_selector(
+                        'div.scaffold-finite-scroll__content > ul > li',
+                        timeout=self.timeout,
+                        state='visible'
+                    )
                     li_tags = page.query_selector_all("div[role='article']")
-
-                    logger.info(f"Scrolling to last visible post (total found: {len(li_tags)})")
-
                     li_tags[-1].scroll_into_view_if_needed(timeout=1000)
                     self.sleep()
 
@@ -174,7 +174,7 @@ class LinkedinSpider:
                 with open(self.results_path, "w" , encoding="utf-8") as f:
                     json.dump(
                         dict(
-                            profile_url=self.profile_url,
+                            profile_url=self.source,
                             fetched_at=datetime.now(timezone.utc).isoformat(),
                             total_posts=len(posts),
                             posts=posts,
@@ -194,10 +194,12 @@ class LinkedinSpider:
 if __name__ == "__main__":
     login = input("Enter your linkedin login: ")
     password = input("Enter your linkedin password: ")
-    min_posts = input("Min posts amount: ")
+    password = input("Enter your linkedin password: ")
+    source = input("Source posts URI: ")
+    amount = input("Min posts amount: ")
 
-    if not min_posts or not min_posts.isdigit():
+    if not amount or not amount.isdigit():
         min_posts = 10
 
-    spider = LinkedinSpider(login=login, password=password, min_posts=int(min_posts))
+    spider = LinkedinSpider(login=login, password=password, source=source, min_posts=int(amount))
     spider.run()
