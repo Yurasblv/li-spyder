@@ -1,3 +1,4 @@
+import argparse
 import hashlib
 import json
 import logging
@@ -7,7 +8,6 @@ import time
 import random
 from datetime import datetime, timezone
 from pathlib import Path
-from getpass import getpass
 
 from playwright.sync_api import sync_playwright
 
@@ -124,7 +124,7 @@ class LinkedinSpider:
     def run(self) -> None:
         with sync_playwright() as pw:
             ctx = pw.chromium.launch_persistent_context(
-                executable_path="C:\Program Files\Google\Chrome\Application\chrome.exe" ,
+                executable_path=r"C:\Program Files\Google\Chrome\Application\chrome.exe",
                 user_data_dir=self.user_data_dir,
                 headless=False,
             )
@@ -169,7 +169,6 @@ class LinkedinSpider:
                             "comments": self.get_comments(li_tag)
                         })
                         logger.info(f"Collected post {idx + 1}: {post_id}, {len(text)} chars")
-
                     self.sleep()
 
                 with open(self.results_path, "w" , encoding="utf-8") as f:
@@ -193,9 +192,11 @@ class LinkedinSpider:
 
 
 if __name__ == "__main__":
-    login = input("Enter your linkedin login: ")
-    password = input("Enter your linkedin password: ")
-    password = getpass("Enter your linkedin password: ")
+    from dotenv import load_dotenv
+    load_dotenv('.env')
+
+    login = os.getenv("LOGIN")
+    password = os.getenv("PASSWORD")
     source = input("Source posts URI: ")
     amount = input("Min posts amount: ")
 
