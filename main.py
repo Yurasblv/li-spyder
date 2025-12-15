@@ -7,6 +7,7 @@ import time
 import random
 from datetime import datetime, timezone
 from pathlib import Path
+from getpass import getpass
 
 from playwright.sync_api import sync_playwright
 
@@ -194,7 +195,7 @@ class LinkedinSpider:
 if __name__ == "__main__":
     login = input("Enter your linkedin login: ")
     password = input("Enter your linkedin password: ")
-    password = input("Enter your linkedin password: ")
+    password = getpass("Enter your linkedin password: ")
     source = input("Source posts URI: ")
     amount = input("Min posts amount: ")
 
