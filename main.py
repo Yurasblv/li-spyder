@@ -46,7 +46,7 @@ class LinkedinSpider:
         self.user_data_dir.mkdir(exist_ok=True)
 
     def sleep(self) -> None:
-        delay = random.uniform(0.1 , 0.4)
+        delay = random.uniform(0.4 , 0.9)
         time.sleep(delay)
 
     def get_post_id(self, li_tag) -> str:
@@ -169,7 +169,7 @@ class LinkedinSpider:
                         })
                         logger.info(f"Collected post {idx + 1}: {post_id}, {len(text)} chars")
 
-                    time.sleep(random.randint(1,3))
+                    self.sleep()
 
                 with open(self.results_path, "w" , encoding="utf-8") as f:
                     json.dump(
