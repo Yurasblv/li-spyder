@@ -9,6 +9,7 @@ import random
 from datetime import datetime, timezone
 from pathlib import Path
 
+from dotenv import load_dotenv
 from playwright.sync_api import sync_playwright
 
 out_dir = Path(__file__).parent / "out"
@@ -23,6 +24,8 @@ logging.basicConfig(
     ]
 )
 logger = logging.getLogger(__name__)
+
+load_dotenv('.env')
 
 def err_handler(r=""):
     def decorator(f):
@@ -192,9 +195,6 @@ class LinkedinSpider:
 
 
 if __name__ == "__main__":
-    from dotenv import load_dotenv
-    load_dotenv('.env')
-
     login = os.getenv("LOGIN")
     password = os.getenv("PASSWORD")
     source = input("Source posts URI: ")
